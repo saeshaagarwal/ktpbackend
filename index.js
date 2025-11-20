@@ -5,67 +5,65 @@ const app = express();
 app.use(express.json());
 
 // In-memory "database"
-let todos = [
-  { id: 1, text: 'Learn backend', done: false },
-  { id: 2, text: 'Play with Postman', done: false },
-  //Add more
+let about = {
+    name: "Saesha Agarwal",
+    major: "CS",
+    year: "2028",
+    hometown: "Cary, NC"
+};
+
+let projects = [{
+        id: 1,
+        title: "Halo Paws",
+        description: "website",
+        tech: ["Javascript", "AWS"]
+    },
+    {
+        id: 2,
+        title: "Regeneron AI Companion",
+        description: "for protein sciences data",
+        tech: ["RAG"]
+    }
 ];
 
-// GET /todos - get all todos
-app.get('/todos', (req, res) => {
-  res.json(todos);
+// GET /api/about - return basic info
+app.get('/api/about', (req, res) => {
+    res.json(about);
 });
 
-// POST /todos - create a new todo
-app.post('/todos', (req, res) => {
-  const { text } = req.body;
-  if (!text) {
-    return res.status(400).json({ error: 'text is required' });
-  }
-
-  const newTodo = {
-    id: todos.length + 1,
-    text,
-    done: false,
-  };
-
-  todos.push(newTodo);
-  res.status(201).json(newTodo);
+// GET /api/projects - return all projects
+app.get('/api/projects', (req, res) => {
+    res.json(projects);
 });
 
-// PATCH /todos/:id - mark a todo as done
-app.patch('/todos/:id', (req, res) => {
-  const id = Number(req.params.id);
-  const todo = todos.find((t) => t.id === id);
+// POST /api/projects - add a new project
+app.post('/api/projects', (req, res) => {
+    const { title, description, tech } = req.body;
 
-  if (!todo) {
-    return res.status(404).json({ error: 'Todo not found' });
-  }
+    if (!title || !description || !tech) {
+        return res.status(400).json({ error: "title, description, and tech are required" });
+    }
 
-  todo.done = true;
-  res.json(todo);
+    const newProject = {
+        id: projects.length + 1,
+        title,
+        description,
+        tech
+    };
+
+    projects.push(newProject);
+    res.status(201).json(newProject);
 });
 
-// DELETE /todos/:id - delete a todo
-app.delete('/todos/:id', (req, res) => {
-  const id = Number(req.params.id);
-  const index = todos.findIndex((t) => t.id === id);
-
-  if (index === -1) {
-    return res.status(404).json({ error: 'Todo not found' });
-  }
-
-  const deletedTodo = todos[index];
-  todos.splice(index, 1);
-
-  res.json({
-    message: 'Todo deleted successfully',
-    todo: deletedTodo
-  });
+// GET /api/quote - return a quote
+app.get('/api/quote', (req, res) => {
+    res.json({
+        quote: "Always smile"
+    });
 });
 
 // Start server
 const PORT = 3000;
 app.listen(PORT, () => {
-  console.log(`Server listening on http://localhost:${PORT}`);
+    console.log(`Server listening on http://localhost:${PORT}`);
 });
